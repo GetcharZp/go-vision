@@ -25,6 +25,7 @@ func NewClsEngine(cfg Config) (*ClsEngine, error) {
 	if err := oc.New(); err != nil {
 		return nil, err
 	}
+	defer oc.SessionOptions.Close()
 
 	// 创建 Session
 	session, err := oc.OnnxEngine.NewSession(cfg.ModelPath, oc.SessionOptions)
@@ -41,7 +42,7 @@ func NewClsEngine(cfg Config) (*ClsEngine, error) {
 // Destroy 释放相关资源
 func (e *ClsEngine) Destroy() {
 	if e.session != nil {
-		e.session.Destroy()
+		e.session.Close()
 	}
 }
 
@@ -57,7 +58,7 @@ func (e *ClsEngine) Predict(img image.Image, topK int) ([]ClassResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("预处理失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// 推理
 	inputValues := map[string]*ort.Value{
@@ -68,7 +69,7 @@ func (e *ClsEngine) Predict(img image.Image, topK int) ([]ClassResult, error) {
 		return nil, fmt.Errorf("推理失败: %w", err)
 	}
 	outputValue := outputValues["output0"]
-	defer outputValue.Destroy()
+	defer outputValue.Close()
 
 	// Output Shape: [1, 1000]
 	data, err := ort.GetTensorData[float32](outputValue)

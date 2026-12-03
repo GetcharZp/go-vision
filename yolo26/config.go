@@ -101,7 +101,7 @@ type ClassResult struct {
 func DefaultClsConfig() Config {
 	cfg := DefaultConfig()
 	cfg.InputSize = 224
-	cfg.ModelPath = "./yolo26_weights/yolo26-cls.onnx"
+	cfg.ModelPath = "./yolo26_weights/yolo26m-cls.onnx"
 	return cfg
 }
 

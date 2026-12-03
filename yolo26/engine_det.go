@@ -22,6 +22,7 @@ func NewDetEngine(cfg Config) (*DetEngine, error) {
 	if err := oc.New(); err != nil {
 		return nil, fmt.Errorf("初始化失败: %w", err)
 	}
+	defer oc.SessionOptions.Close()
 
 	session, err := oc.OnnxEngine.NewSession(cfg.ModelPath, oc.SessionOptions)
 	if err != nil {
@@ -37,7 +38,7 @@ func NewDetEngine(cfg Config) (*DetEngine, error) {
 // Destroy 释放相关资源
 func (e *DetEngine) Destroy() {
 	if e.session != nil {
-		e.session.Destroy()
+		e.session.Close()
 	}
 }
 
@@ -48,7 +49,7 @@ func (e *DetEngine) Predict(img image.Image) ([]DetResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("预处理失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// 推理
 	inputValues := map[string]*ort.Value{
@@ -59,7 +60,7 @@ func (e *DetEngine) Predict(img image.Image) ([]DetResult, error) {
 		return nil, fmt.Errorf("推理失败: %w", err)
 	}
 	outputValue := outputValues["output0"]
-	defer outputValue.Destroy()
+	defer outputValue.Close()
 
 	// Output Shape: [1, 300, 6]
 	data, err := ort.GetTensorData[float32](outputValue)

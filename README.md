@@ -21,20 +21,24 @@ tags:
    </a>
 </p>
 
-go-vision 基于 Golang + [ONNX](https://github.com/microsoft/onnxruntime/releases/tag/v1.23.2) 构建的视觉库，支持 SAM2、YOLOv11-Det、YOLOv11-Seg、YOLOv11-Cls、YOLOv11-Pose、YOLOv11-OBB、YOLO26-Det、
-YOLO26-Seg、YOLO26-Cls、YOLO26-Pose、YOLO26-OBB、DINOv2-Seg 等模型。
+<p align="center">
+  <b>English</b> | <a href="./docs/README_zh.md">简体中文</a>
+</p>
 
-## 安装
+go-vision is a computer vision library built with Golang and [ONNX](https://github.com/microsoft/onnxruntime/releases/tag/v1.28.3). It supports models such as SAM2, YOLOv11-Det, YOLOv11-Seg, YOLOv11-Cls, YOLOv11-Pose, YOLOv11-OBB, YOLO26-Det,
+YOLO26-Seg, YOLO26-Cls, YOLO26-Pose, YOLO26-OBB, and DINOv2-Seg.
+
+## Installation
 
 ```shell
-# 下载包
+# Download the Go package
 go get -u github.com/getcharzp/go-vision
 
-# 下载模型、动态链接库
+# Download models and shared libraries
 git clone https://huggingface.co/getcharzp/go-vision
 ```
 
-## 快速开始
+## Quick Start
 
 ### sam2
 
@@ -51,24 +55,24 @@ import (
 func main() {
 	engine, err := sam2.NewEngine(sam2.DefaultConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	imgCtx, err := engine.EncodeImage(img)
 	if err != nil {
-		log.Fatalf("图片 Encode 失败: %v", err)
+		log.Fatalf("failed to encode image: %v", err)
 	}
 	defer imgCtx.Destroy()
 
 	points := []sam2.Point{
-		{X: 367, Y: 168, Label: sam2.LabelBoxTopLeft},  // 左上
-		{X: 441, Y: 349, Label: sam2.LabelBoxBotRight}, // 右下
+		{X: 367, Y: 168, Label: sam2.LabelBoxTopLeft},  // top-left of the box
+		{X: 441, Y: 349, Label: sam2.LabelBoxBotRight}, // bottom-right of the box
 	}
 	imgResult, score, err := imgCtx.Decode(points)
 	if err != nil {
-		log.Fatalf("Mask Decode 失败: %v", err)
+		log.Fatalf("failed to decode mask: %v", err)
 	}
 
 	fmt.Printf("Mask generated, score: %.4f\n", score)
@@ -77,9 +81,9 @@ func main() {
 
 ```
 
-| 原图                                                  | Mask图                                                      |
-|-----------------------------------------------------|------------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/output_mask.png" alt=""> |
+| Original                                                  | Mask                                                      |
+|-----------------------------------------------------------|-----------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/output_mask.png" alt=""> |
 
 ### yolov11-det
 
@@ -99,19 +103,19 @@ import (
 func main() {
 	engine, err := yolov11.NewDetEngine(yolov11.DefaultDetConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	targetImg := image.NewRGBA(img.Bounds())
 	draw.Draw(targetImg, img.Bounds(), img, img.Bounds().Min, draw.Src)
-	fmt.Printf("检测到目标: %d 个\n", len(results))
+	fmt.Printf("detected objects: %d\n", len(results))
 	for _, res := range results {
 		fmt.Printf("Class: %d, Score: %.2f, Box: %v\n", res.ClassID, res.Score, res.Box)
 		imageutil.DrawThickRectOutline(targetImg, res.Box, color.RGBA{R: 255, G: 0, B: 0, A: 255}, 3)
@@ -120,9 +124,9 @@ func main() {
 }
 ```
 
-| 原图                                                  | 检测结果                                                       |
-|-----------------------------------------------------|------------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/yolov11_det.jpg" alt=""> |
+| Original                                                  | Detection Result                                                |
+|-----------------------------------------------------------|-----------------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/yolov11_det.jpg" alt="">      |
 
 
 ### yolov11-seg
@@ -140,17 +144,17 @@ import (
 func main() {
 	engine, err := yolov11.NewSegEngine(yolov11.DefaultSegConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
-	fmt.Printf("检测到目标: %d 个\n", len(results))
+	fmt.Printf("detected objects: %d\n", len(results))
 	for idx, res := range results {
 		fmt.Printf("Class: %d, Score: %.2f, Box: %v\n", res.ClassID, res.Score, res.Box)
 		imageutil.Save(fmt.Sprintf("yolov11_seg_mask_%d.png", idx), res.Mask, 100)
@@ -158,9 +162,9 @@ func main() {
 }
 ```
 
-| 原图                                                  | Mask图                                                             |
-|-----------------------------------------------------|-------------------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/yolov11_seg_mask_0.png" alt=""> |
+| Original                                                  | Mask                                                             |
+|-----------------------------------------------------------|------------------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/yolov11_seg_mask_0.png" alt=""> |
 
 ### yolov11-cls
 
@@ -177,14 +181,14 @@ import (
 func main() {
 	engine, err := yolov11.NewClsEngine(yolov11.DefaultClsConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img, 5)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	for _, res := range results {
@@ -192,7 +196,7 @@ func main() {
 	}
 }
 
-// 输出：
+// Output:
 //  Class: 656, Score: 0.70231
 //  Class: 436, Score: 0.22404
 //  Class: 511, Score: 0.02263
@@ -214,14 +218,14 @@ import (
 func main() {
 	engine, err := yolov11.NewPoseEngine(yolov11.DefaultPoseConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./person.jpg")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	dst := yolov11.DrawPoseResult(img, results)
@@ -229,9 +233,9 @@ func main() {
 }
 ```
 
-| 原图                                                    | 姿态图                                                         |
-|-------------------------------------------------------|-------------------------------------------------------------|
-| <img width="100%" src="./examples/person.jpg" alt=""> | <img width="100%" src="./examples/yolov11_pose.jpg" alt=""> |
+| Original                                                  | Pose                                                         |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/person.jpg" alt="">     | <img width="100%" src="./examples/yolov11_pose.jpg" alt="">  |
 
 ### yolov11-obb
 
@@ -250,14 +254,14 @@ import (
 func main() {
 	engine, err := yolov11.NewOBBEngine(yolov11.DefaultOBBConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./ship.jpg")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	dst := image.NewRGBA(img.Bounds())
@@ -269,9 +273,9 @@ func main() {
 }
 ```
 
-| 原图                                                  | OBB图                                                       |
-|-----------------------------------------------------|------------------------------------------------------------|
-| <img width="100%" src="./examples/ship.jpg" alt=""> | <img width="100%" src="./examples/yolov11_obb.jpg" alt=""> |
+| Original                                                  | OBB                                                          |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/ship.jpg" alt="">       | <img width="100%" src="./examples/yolov11_obb.jpg" alt="">   |
 
 
 ### yolo26-det
@@ -292,19 +296,19 @@ import (
 func main() {
 	engine, err := yolo26.NewDetEngine(yolo26.DefaultDetConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	targetImg := image.NewRGBA(img.Bounds())
 	draw.Draw(targetImg, img.Bounds(), img, img.Bounds().Min, draw.Src)
-	fmt.Printf("检测到目标: %d 个\n", len(results))
+	fmt.Printf("detected objects: %d\n", len(results))
 	for _, res := range results {
 		fmt.Printf("Class: %d, Score: %.2f, Box: %v\n", res.ClassID, res.Score, res.Box)
 		imageutil.DrawThickRectOutline(targetImg, res.Box, color.RGBA{R: 255, G: 0, B: 0, A: 255}, 3)
@@ -313,9 +317,9 @@ func main() {
 }
 ```
 
-| 原图                                                  | 检测结果                                                      |
-|-----------------------------------------------------|-----------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/yolo26_det.jpg" alt=""> |
+| Original                                                  | Detection Result                                             |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/yolo26_det.jpg" alt="">    |
 
 ### yolo26-seg
 
@@ -330,23 +334,19 @@ import (
 )
 
 func main() {
-	cfg := yolo26.DefaultSegConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26s-seg.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
-
-	engine, err := yolo26.NewSegEngine(cfg)
+	engine, err := yolo26.NewSegEngine(yolo26.DefaultSegConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
-	fmt.Printf("检测到目标: %d 个\n", len(results))
+	fmt.Printf("detected objects: %d\n", len(results))
 	for idx, res := range results {
 		fmt.Printf("Class: %d, Score: %.2f, Box: %v\n", res.ClassID, res.Score, res.Box)
 		imageutil.Save(fmt.Sprintf("yolo26_seg_mask_%d.png", idx), res.Mask, 100)
@@ -354,9 +354,9 @@ func main() {
 }
 ```
 
-| 原图                                                  | Mask图                                                            |
-|-----------------------------------------------------|------------------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/yolo26_seg_mask_0.png" alt=""> |
+| Original                                                  | Mask                                                            |
+|-----------------------------------------------------------|-----------------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/yolo26_seg_mask_0.png" alt=""> |
 
 
 ### yolo26-cls
@@ -372,20 +372,16 @@ import (
 )
 
 func main() {
-	cfg := yolo26.DefaultClsConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-cls.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
-
-	engine, err := yolo26.NewClsEngine(cfg)
+	engine, err := yolo26.NewClsEngine(yolo26.DefaultClsConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	results, err := engine.Predict(img, 5)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	for _, res := range results {
@@ -393,7 +389,7 @@ func main() {
 	}
 }
 
-// 输出：
+// Output:
 //  Class: 656, Score: 0.99169
 //  Class: 436, Score: 0.00258
 //  Class: 511, Score: 0.00242
@@ -413,20 +409,16 @@ import (
 )
 
 func main() {
-	cfg := yolo26.DefaultPoseConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-pose.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
-
-	engine, err := yolo26.NewPoseEngine(cfg)
+	engine, err := yolo26.NewPoseEngine(yolo26.DefaultPoseConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./person.jpg")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	dst := yolo26.DrawPoseResult(img, results)
@@ -434,9 +426,9 @@ func main() {
 }
 ```
 
-| 原图                                                    | 姿态图                                                        |
-|-------------------------------------------------------|------------------------------------------------------------|
-| <img width="100%" src="./examples/person.jpg" alt=""> | <img width="100%" src="./examples/yolo26_pose.jpg" alt=""> |
+| Original                                                  | Pose                                                         |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/person.jpg" alt="">     | <img width="100%" src="./examples/yolo26_pose.jpg" alt="">   |
 
 ### yolo26-obb
 
@@ -453,20 +445,16 @@ import (
 )
 
 func main() {
-	cfg := yolo26.DefaultOBBConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-obb.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
-
-	engine, err := yolo26.NewOBBEngine(cfg)
+	engine, err := yolo26.NewOBBEngine(yolo26.DefaultOBBConfig())
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./ship.jpg")
 	results, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
 	dst := image.NewRGBA(img.Bounds())
@@ -478,14 +466,14 @@ func main() {
 }
 ```
 
-| 原图                                                  | OBB图                                                      |
-|-----------------------------------------------------|-----------------------------------------------------------|
-| <img width="100%" src="./examples/ship.jpg" alt=""> | <img width="100%" src="./examples/yolo26_obb.jpg" alt=""> |
+| Original                                                  | OBB                                                          |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/ship.jpg" alt="">       | <img width="100%" src="./examples/yolo26_obb.jpg" alt="">    |
 
 
 ### dinov2-seg
 
-DINOv2 输出的是 Patch 特征 (`last_hidden_state`), 通过 k-means 聚类将特征相似的区域划分为同一个分割区域, 属于**无监督分割**。
+DINOv2 outputs patch features (`last_hidden_state`). Regions with similar features are grouped into the same segment via k-means clustering, making this **unsupervised segmentation**.
 
 ```go
 package main
@@ -499,23 +487,21 @@ import (
 
 func main() {
 	cfg := dinov2.DefaultConfig()
-	cfg.ModelPath = "../dinov2_weights/model.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
-	cfg.NumClusters = 3 // 分割区域数量
+	cfg.NumClusters = 3 // number of segments
 
 	engine, err := dinov2.NewEngine(cfg)
 	if err != nil {
-		log.Fatalf("初始化引擎失败: %v", err)
+		log.Fatalf("failed to initialize engine: %v", err)
 	}
 	defer engine.Destroy()
 
 	img, _ := imageutil.Open("./test.png")
 	result, err := engine.Predict(img)
 	if err != nil {
-		log.Fatalf("预测失败: %v", err)
+		log.Fatalf("prediction failed: %v", err)
 	}
 
-	fmt.Printf("原图尺寸: %d x %d, 分割区域: %d 个\n", result.Width, result.Height, len(result.Masks))
+	fmt.Printf("image size: %d x %d, segments: %d\n", result.Width, result.Height, len(result.Masks))
 	for idx, mask := range result.Masks {
 		imageutil.Save(fmt.Sprintf("dinov2_seg_mask_%d.png", idx), mask, 100)
 	}
@@ -525,6 +511,6 @@ func main() {
 }
 ```
 
-| 原图                                                  | 分割结果                                                        |
-|-----------------------------------------------------|--------------------------------------------------------------|
-| <img width="100%" src="./examples/test.png" alt=""> | <img width="100%" src="./examples/dinov2_seg.jpg" alt=""> |
+| Original                                                  | Segmentation Result                                          |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| <img width="100%" src="./examples/test.png" alt="">       | <img width="100%" src="./examples/dinov2_seg.jpg" alt="">    |

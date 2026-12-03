@@ -25,6 +25,7 @@ func NewPoseEngine(cfg Config) (*PoseEngine, error) {
 	if err := oc.New(); err != nil {
 		return nil, err
 	}
+	defer oc.SessionOptions.Close()
 
 	// 创建 Session
 	session, err := oc.OnnxEngine.NewSession(cfg.ModelPath, oc.SessionOptions)
@@ -41,7 +42,7 @@ func NewPoseEngine(cfg Config) (*PoseEngine, error) {
 // Destroy 释放相关资源
 func (e *PoseEngine) Destroy() {
 	if e.session != nil {
-		e.session.Destroy()
+		e.session.Close()
 	}
 }
 
@@ -52,7 +53,7 @@ func (e *PoseEngine) Predict(img image.Image) ([]PoseResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("预处理失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// 推理
 	inputValues := map[string]*ort.Value{
@@ -63,7 +64,7 @@ func (e *PoseEngine) Predict(img image.Image) ([]PoseResult, error) {
 		return nil, fmt.Errorf("推理失败: %w", err)
 	}
 	outputValue := outputValues["output0"]
-	defer outputValue.Destroy()
+	defer outputValue.Close()
 
 	// Output Shaper: [1, 56, 8400]
 	data, err := ort.GetTensorData[float32](outputValue)

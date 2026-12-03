@@ -24,6 +24,7 @@ func NewEngine(cfg Config) (*Engine, error) {
 	if err := oc.New(); err != nil {
 		return nil, err
 	}
+	defer oc.SessionOptions.Close()
 
 	// 创建 Session
 	session, err := oc.OnnxEngine.NewSession(cfg.ModelPath, oc.SessionOptions)
@@ -40,7 +41,7 @@ func NewEngine(cfg Config) (*Engine, error) {
 // Destroy 释放相关资源
 func (e *Engine) Destroy() {
 	if e.session != nil {
-		e.session.Destroy()
+		e.session.Close()
 	}
 }
 
@@ -85,18 +86,18 @@ func (e *Engine) Predict(img image.Image) (*Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("创建 Input Tensor 失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// 推理
 	inputValues := map[string]*ort.Value{
-		e.session.InputNames[0]: inputTensor,
+		e.session.Inputs[0].Name: inputTensor,
 	}
 	outputs, err := e.session.Run(inputValues)
 	if err != nil {
 		return nil, fmt.Errorf("推理失败: %w", err)
 	}
-	output := outputs[e.session.OutputNames[0]]
-	defer output.Destroy()
+	output := outputs[e.session.Outputs[0].Name]
+	defer output.Close()
 
 	// last_hidden_state: [1, numTokens, dim]
 	hidden, err := ort.GetTensorData[float32](output)

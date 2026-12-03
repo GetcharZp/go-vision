@@ -26,6 +26,7 @@ func NewEngine(cfg Config) (*Engine, error) {
 	if err := oc.New(); err != nil {
 		return nil, err
 	}
+	defer oc.SessionOptions.Close()
 
 	// encoder session
 	encSession, err := oc.OnnxEngine.NewSession(cfg.EncodeModelPath, oc.SessionOptions)
@@ -36,7 +37,7 @@ func NewEngine(cfg Config) (*Engine, error) {
 	// decoder session
 	decSession, err := oc.OnnxEngine.NewSession(cfg.DecodeModelPath, oc.SessionOptions)
 	if err != nil {
-		encSession.Destroy()
+		encSession.Close()
 		return nil, fmt.Errorf("创建 Decoder ONNX 会话失败: %w", err)
 	}
 
@@ -50,10 +51,10 @@ func NewEngine(cfg Config) (*Engine, error) {
 // Destroy 释放相关资源
 func (e *Engine) Destroy() error {
 	if e.encoderSession != nil {
-		e.encoderSession.Destroy()
+		e.encoderSession.Close()
 	}
 	if e.decoderSession != nil {
-		e.decoderSession.Destroy()
+		e.decoderSession.Close()
 	}
 	return nil
 }
@@ -87,7 +88,7 @@ func (e *Engine) EncodeImage(img image.Image) (*ImageContext, error) {
 	if err != nil {
 		return nil, fmt.Errorf("创建图片 Input Tensor 失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// Encoder 推理
 	inputValues := map[string]*ort.Value{
@@ -118,7 +119,7 @@ func (ctx *ImageContext) Destroy() {
 	}
 	for _, v := range ctx.imageEmbeddings {
 		if v != nil {
-			v.Destroy()
+			v.Close()
 		}
 	}
 	ctx.imageEmbeddings = nil
@@ -155,13 +156,13 @@ func (ctx *ImageContext) DecodeRaw(points []Point) (*Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("创建 Decoder Points Tensor 失败: %w", err)
 	}
-	defer tPoints.Destroy()
+	defer tPoints.Close()
 
 	tLabels, err := ort.NewTensor([]int64{1, 1, numPoints}, labels)
 	if err != nil {
 		return nil, fmt.Errorf("创建 Decoder Labels Tensor 失败: %w", err)
 	}
-	defer tLabels.Destroy()
+	defer tLabels.Close()
 
 	// box 通过 point 控制
 	var emptyFloat = make([]float32, 4)
@@ -169,7 +170,7 @@ func (ctx *ImageContext) DecodeRaw(points []Point) (*Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("创建 Decoder Boxes Tensor 失败: %w", err)
 	}
-	defer tBoxes.Destroy()
+	defer tBoxes.Close()
 
 	inputValues := map[string]*ort.Value{
 		"input_points":       tPoints,
@@ -187,7 +188,7 @@ func (ctx *ImageContext) DecodeRaw(points []Point) (*Result, error) {
 	}
 	defer func() {
 		for _, o := range outputs {
-			o.Destroy()
+			o.Close()
 		}
 	}()
 

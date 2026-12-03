@@ -23,6 +23,7 @@ func NewSegEngine(cfg Config) (*SegEngine, error) {
 	if err := oc.New(); err != nil {
 		return nil, err
 	}
+	defer oc.SessionOptions.Close()
 
 	// 创建 Session
 	session, err := oc.OnnxEngine.NewSession(cfg.ModelPath, oc.SessionOptions)
@@ -39,7 +40,7 @@ func NewSegEngine(cfg Config) (*SegEngine, error) {
 // Destroy 释放相关资源
 func (e *SegEngine) Destroy() {
 	if e.session != nil {
-		e.session.Destroy()
+		e.session.Close()
 	}
 }
 
@@ -50,7 +51,7 @@ func (e *SegEngine) Predict(img image.Image) ([]SegResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("预处理失败: %w", err)
 	}
-	defer inputTensor.Destroy()
+	defer inputTensor.Close()
 
 	// 推理
 	inputValues := map[string]*ort.Value{
@@ -62,7 +63,7 @@ func (e *SegEngine) Predict(img image.Image) ([]SegResult, error) {
 	}
 	defer func() {
 		for _, v := range outputValues {
-			v.Destroy()
+			v.Close()
 		}
 	}()
 

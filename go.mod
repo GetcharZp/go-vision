@@ -3,7 +3,7 @@ module github.com/getcharzp/go-vision
 go 1.24.4
 
 require (
-	github.com/getcharzp/onnxruntime_purego v0.0.0-20260118041137-401482b32507
+	github.com/getcharzp/onnxruntime_purego v1.28.0
 	github.com/up-zero/gotool v0.0.0-20260117023945-15c46677ae16
 	golang.org/x/image v0.34.0
 )
