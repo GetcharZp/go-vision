@@ -10,9 +10,9 @@ import (
 
 func TestSAM2Refactored(t *testing.T) {
 	config := sam2.Config{
-		OnnxRuntimeLibPath: "../lib/onnxruntime.dll",
-		EncodeModelPath:    "../sam2_weights/vision_encoder.onnx",
-		DecodeModelPath:    "../sam2_weights/prompt_encoder_mask_decoder.onnx",
+		OnnxRuntimeLibPath: onnxRuntimeLib(t),
+		EncodeModelPath:    requireModel(t, "../sam2_weights/vision_encoder.onnx"),
+		DecodeModelPath:    requireModel(t, "../sam2_weights/prompt_encoder_mask_decoder.onnx"),
 	}
 
 	engine, err := sam2.NewEngine(config)
@@ -21,7 +21,10 @@ func TestSAM2Refactored(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	imgCtx, err := engine.EncodeImage(img)
 	if err != nil {
 		t.Fatalf("图片 Encode 失败: %v", err)

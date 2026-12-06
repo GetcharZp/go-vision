@@ -14,8 +14,8 @@ import (
 // 特征相似的区域划分为同一个分割区域, 属于无监督分割。
 func TestDINOv2Seg(t *testing.T) {
 	cfg := dinov2.DefaultConfig()
-	cfg.ModelPath = "../dinov2_weights/model.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../dinov2_weights/model.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 	cfg.NumClusters = 3
 
 	engine, err := dinov2.NewEngine(cfg)

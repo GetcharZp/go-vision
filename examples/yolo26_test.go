@@ -2,18 +2,19 @@ package examples
 
 import (
 	"fmt"
-	"github.com/getcharzp/go-vision/yolo26"
-	"github.com/up-zero/gotool/imageutil"
 	"image"
 	"image/color"
 	"image/draw"
 	"testing"
+
+	"github.com/getcharzp/go-vision/yolo26"
+	"github.com/up-zero/gotool/imageutil"
 )
 
 func TestYOLO26Det(t *testing.T) {
 	cfg := yolo26.DefaultDetConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolo26_weights/yolo26m.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolo26.NewDetEngine(cfg)
 	if err != nil {
@@ -21,7 +22,10 @@ func TestYOLO26Det(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -39,8 +43,8 @@ func TestYOLO26Det(t *testing.T) {
 
 func TestYOLO26Seg(t *testing.T) {
 	cfg := yolo26.DefaultSegConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26s-seg.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolo26_weights/yolo26s-seg.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolo26.NewSegEngine(cfg)
 	if err != nil {
@@ -48,7 +52,10 @@ func TestYOLO26Seg(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -63,8 +70,8 @@ func TestYOLO26Seg(t *testing.T) {
 
 func TestYOLO26Cls(t *testing.T) {
 	cfg := yolo26.DefaultClsConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-cls.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolo26_weights/yolo26m-cls.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolo26.NewClsEngine(cfg)
 	if err != nil {
@@ -72,7 +79,10 @@ func TestYOLO26Cls(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img, 5)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -85,8 +95,8 @@ func TestYOLO26Cls(t *testing.T) {
 
 func TestYOLO26Pose(t *testing.T) {
 	cfg := yolo26.DefaultPoseConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-pose.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolo26_weights/yolo26m-pose.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolo26.NewPoseEngine(cfg)
 	if err != nil {
@@ -94,7 +104,10 @@ func TestYOLO26Pose(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./person.jpg")
+	img, err := imageutil.Open("./person.jpg")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -106,8 +119,8 @@ func TestYOLO26Pose(t *testing.T) {
 
 func TestYOLO26OBB(t *testing.T) {
 	cfg := yolo26.DefaultOBBConfig()
-	cfg.ModelPath = "../yolo26_weights/yolo26m-obb.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolo26_weights/yolo26m-obb.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolo26.NewOBBEngine(cfg)
 	if err != nil {
@@ -115,7 +128,10 @@ func TestYOLO26OBB(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./ship.jpg")
+	img, err := imageutil.Open("./ship.jpg")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)

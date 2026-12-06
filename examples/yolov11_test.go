@@ -12,8 +12,8 @@ import (
 
 func TestYOLOv11Det(t *testing.T) {
 	cfg := yolov11.DefaultDetConfig()
-	cfg.ModelPath = "../yolov11_weights/yolo11m.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolov11_weights/yolo11m.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolov11.NewDetEngine(cfg)
 	if err != nil {
@@ -21,7 +21,10 @@ func TestYOLOv11Det(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -39,8 +42,8 @@ func TestYOLOv11Det(t *testing.T) {
 
 func TestYOLOv11Seg(t *testing.T) {
 	cfg := yolov11.DefaultSegConfig()
-	cfg.ModelPath = "../yolov11_weights/yolo11m-seg.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolov11_weights/yolo11m-seg.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolov11.NewSegEngine(cfg)
 	if err != nil {
@@ -48,7 +51,10 @@ func TestYOLOv11Seg(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -63,8 +69,8 @@ func TestYOLOv11Seg(t *testing.T) {
 
 func TestYOLOv11Cls(t *testing.T) {
 	cfg := yolov11.DefaultClsConfig()
-	cfg.ModelPath = "../yolov11_weights/yolo11m-cls.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolov11_weights/yolo11m-cls.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolov11.NewClsEngine(cfg)
 	if err != nil {
@@ -72,7 +78,10 @@ func TestYOLOv11Cls(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./test.png")
+	img, err := imageutil.Open("./test.png")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img, 5)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -85,8 +94,8 @@ func TestYOLOv11Cls(t *testing.T) {
 
 func TestYOLOv11Pose(t *testing.T) {
 	cfg := yolov11.DefaultPoseConfig()
-	cfg.ModelPath = "../yolov11_weights/yolo11m-pose.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolov11_weights/yolo11m-pose.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolov11.NewPoseEngine(cfg)
 	if err != nil {
@@ -94,7 +103,10 @@ func TestYOLOv11Pose(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./person.jpg")
+	img, err := imageutil.Open("./person.jpg")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
@@ -106,8 +118,8 @@ func TestYOLOv11Pose(t *testing.T) {
 
 func TestYOLOv11OBB(t *testing.T) {
 	cfg := yolov11.DefaultOBBConfig()
-	cfg.ModelPath = "../yolov11_weights/yolo11m-obb.onnx"
-	cfg.OnnxRuntimeLibPath = "../lib/onnxruntime.dll"
+	cfg.ModelPath = requireModel(t, "../yolov11_weights/yolo11m-obb.onnx")
+	cfg.OnnxRuntimeLibPath = onnxRuntimeLib(t)
 
 	engine, err := yolov11.NewOBBEngine(cfg)
 	if err != nil {
@@ -115,7 +127,10 @@ func TestYOLOv11OBB(t *testing.T) {
 	}
 	defer engine.Destroy()
 
-	img, _ := imageutil.Open("./ship.jpg")
+	img, err := imageutil.Open("./ship.jpg")
+	if err != nil {
+		t.Fatalf("打开图片失败: %v", err)
+	}
 	results, err := engine.Predict(img)
 	if err != nil {
 		t.Fatalf("预测失败: %v", err)
