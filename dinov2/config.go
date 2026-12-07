@@ -18,9 +18,11 @@ type Config struct {
 	PatchSize int // 图像 Patch 尺寸, 默认 14 (dinov2-base)
 
 	// 可选参数
-	UseCuda           bool // (可选) 是否启用 CUDA
-	NumThreads        int  // (可选) ONNX 线程数, 默认由CPU核心数决定
-	EnableCpuMemArena bool // (可选) 是否开启 ONNX 内存池
+	UseCuda           bool              // (可选) 是否启用 CUDA
+	UseTensorRT       bool              // (可选) 是否启用 TensorRT (需 TensorRT 版 ONNX Runtime)
+	TensorRTOptions   map[string]string // (可选) TensorRT Provider 配置, 例如 {"trt_fp16_enable": "1"}
+	NumThreads        int               // (可选) ONNX 线程数, 默认由CPU核心数决定
+	EnableCpuMemArena bool              // (可选) 是否开启 ONNX 内存池
 }
 
 // DefaultConfig 默认配置
