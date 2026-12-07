@@ -62,7 +62,10 @@ jobs:
         run: go vet ./...
 
       - name: Test
-        run: go test -count=1 -covermode=atomic -coverprofile=coverage.out ./...
+        # Windows PowerShell 会把 -coverprofile=coverage.out 拆成两个参数
+        # （-coverprofile=coverage 和 .out），导致 go test 报
+        # "no required module provides package .out"，因此给该参数加引号。
+        run: go test -count=1 -covermode=atomic "-coverprofile=coverage.out" ./...
 
       - name: Upload coverage
         if: runner.os == 'Linux'
